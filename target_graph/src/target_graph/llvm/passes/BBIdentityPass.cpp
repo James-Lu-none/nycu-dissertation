@@ -55,6 +55,7 @@ public:
 
         std::map<const BasicBlock *, std::string> bbToId;
         size_t collisionCount = 0;
+        size_t totalInstructions = 0;
         target_graph::computeCanonicalBBIds(M, buildId, moduleName, bbToId, &collisionCount);
 
         std::error_code EC;
@@ -79,6 +80,7 @@ public:
                 unsigned instOrdinal = 0;
                 auto &Ctx = M.getContext();
                 for (Instruction &I : BB) {
+                    ++totalInstructions;
                     const std::string instId = bbId + ":" + std::to_string(instOrdinal++);
                     I.setMetadata(
                         target_graph::kInstIdMetadata,
@@ -158,9 +160,12 @@ public:
         }
         json::OStream S(summaryOut, 2);
         S.object([&] {
+            S.attribute("identity_schema_version", static_cast<int64_t>(2));
+            S.attribute("llvm_version", LLVM_VERSION_STRING);
             S.attribute("build_id", buildId);
             S.attribute("module_name", moduleName);
             S.attribute("total_bbs", static_cast<int64_t>(bbToId.size()));
+            S.attribute("total_instructions", static_cast<int64_t>(totalInstructions));
             S.attribute("collisions_resolved", static_cast<int64_t>(collisionCount));
         });
         summaryOut << "\n";

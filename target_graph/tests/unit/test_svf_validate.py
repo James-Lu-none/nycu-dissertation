@@ -12,8 +12,8 @@ from target_graph.svf.provenance import canonical_identity
 
 @pytest.fixture()
 def example(tmp_path):
-    before = tmp_path / "before.jsonl"
-    before.write_text(
+    inst_map = tmp_path / "inst_map.jsonl"
+    inst_map.write_text(
         "\n".join(json.dumps(row) for row in [
             {"id": "bb0:0", "bb_id": "bb0", "opcode": "load", "function": "main"},
             {"id": "bb1:0", "bb_id": "bb1", "opcode": "store", "function": "main"},
@@ -26,21 +26,38 @@ def example(tmp_path):
     bc = tmp_path / "source.bc"
     bc.write_bytes(b"fixed same bitcode")
     raw = {
-        "schema_version": 1,
+        "schema_version": 2,
         "backend": "SVF-2.9/SVFG",
+        "svf_commit": "0e56bc038bf207a1ca320b5f5ad241e13ab33e14",
+        "pointer_analysis": "ANDERSEN_WAVE_DIFF",
+        "svfg_kind": "FULL_SVFG_WITH_INDIRECT_CALL_EDGES",
         "analysis": "BACKWARD_VALUE_FLOW_ONLY",
         "status": "EXPLORATORY_ONLY",
         "validated_for_supervision": False,
         "target_site_verified": False,
         "context_sensitive": False,
         "control_dependencies_included": False,
+        "traversal_complete": True,
+        "target_resolution_policy": "FIRST_RESOLVABLE_IN_REQUEST_ORDER",
         "target": "bb1:0",
+        "candidate_seed_counts": [
+            {"instruction_id": "bb1:0", "svfg_seed_count": 1},
+        ],
         "target_seed_svfg_ids": [2],
         "svfg_total_nodes": 9,
         "visited_svfg_nodes": 3,
         "mapped_svfg_nodes": 2,
         "unmapped_svfg_nodes": 1,
         "traversed_edges": 2,
+        "direct_value_flow_edges": 1,
+        "indirect_value_flow_edges": 1,
+        "interprocedural_value_flow_edges": 1,
+        "edge_kind_counts": {
+            "INTRA_INDIRECT_VALUE_FLOW": 1,
+            "CALL_DIRECT_VALUE_FLOW": 1,
+        },
+        "max_nodes_budget": 100,
+        "max_edges_budget": 100,
         "instruction_ids": ["bb0:0", "bb1:0"],
         "basic_blocks": ["bb0", "bb1"],
         "svfg_nodes": [
@@ -57,23 +74,23 @@ def example(tmp_path):
     }
     output = tmp_path / "raw.json"
     output.write_text(json.dumps(raw), encoding="utf-8")
-    return before, output, bc, bb_map, raw
+    return inst_map, output, bc, bb_map, raw
 
 
 def validate(example, raw_override=None):
-    before, output, bc, bb_map, raw = example
+    inst_map, output, bc, bb_map, raw = example
     if raw_override is not None:
         output.write_text(json.dumps(raw_override), encoding="utf-8")
     return validate_svf(
-        before, output, "bb1:0", bc, bb_map=bb_map
+        inst_map, output, "bb1:0", bc, bb_map=bb_map
     )
 
 
 def test_preflight_rejects_stale_target_before_expensive_analysis(example):
-    before, _, _, bb_map, _ = example
+    inst_map, _, _, bb_map, _ = example
     with pytest.raises(ValueError, match="was not tagged"):
-        preflight(before, "stale:999", bb_map=bb_map)
-    assert len(preflight(before, "bb1:0", bb_map=bb_map)) == 3
+        preflight(inst_map, "stale:999", bb_map=bb_map)
+    assert len(preflight(inst_map, "bb1:0", bb_map=bb_map)) == 3
 
 
 def test_native_svfg_value_flow_is_exploratory_not_cdg(example):
@@ -120,10 +137,10 @@ def test_rejects_unknown_instruction_or_forged_edge(example):
 
 
 def test_rejects_build_id_mismatch_and_unverified_targets(example):
-    before, _, _, bb_map, _ = example
+    inst_map, _, _, bb_map, _ = example
     bb_map.write_text('{"bb_id":"bb0"}\n')
     with pytest.raises(ValueError, match="not present in bb_map"):
-        preflight(before, "bb1:0", bb_map=bb_map)
+        preflight(inst_map, "bb1:0", bb_map=bb_map)
 
 
 
@@ -153,25 +170,31 @@ def test_provenance_missing_or_incomplete_is_not_guessed(tmp_path):
 
 
 def test_mismatched_alias_is_detected_before_target(example):
-    before, _, _, bb_map, _ = example
+    inst_map, _, _, bb_map, _ = example
     # Same underlying LLVM structure but different build/module hash.
-    before.write_text(
+    inst_map.write_text(
         '{"id":"alias0:0","bb_id":"alias0","function":"main","opcode":"load"}\n'
         '{"id":"alias1:0","bb_id":"alias1","function":"main","opcode":"store"}\n',
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="Original identities not present in bb_map"):
-        preflight(before, "alias1:0", bb_map=bb_map)
+        preflight(inst_map, "alias1:0", bb_map=bb_map)
 
 
 def test_multi_candidate_resolves_single_target_and_checks_seeds(example):
-    before, output, bc, bb_map, raw = example
+    inst_map, output, bc, bb_map, raw = example
     requested = "bb0:0,bb1:0,bb1:1"
-    result = validate_svf(before, output, requested, bc, bb_map=bb_map)
+    raw["candidate_seed_counts"] = [
+        {"instruction_id": "bb0:0", "svfg_seed_count": 0},
+        {"instruction_id": "bb1:0", "svfg_seed_count": 1},
+        {"instruction_id": "bb1:1", "svfg_seed_count": 0},
+    ]
+    output.write_text(json.dumps(raw), encoding="utf-8")
+    result = validate_svf(inst_map, output, requested, bc, bb_map=bb_map)
     assert result["target"] == "bb1:0"
     assert result["requested_target_candidates"] == requested.split(",")
     tampered = copy.deepcopy(raw)
     tampered["target_seed_svfg_ids"] = [5]  # other candidate, not resolved target
     output.write_text(json.dumps(tampered), encoding="utf-8")
     with pytest.raises(ValueError, match="Target seeds"):
-        validate_svf(before, output, requested, bc, bb_map=bb_map)
+        validate_svf(inst_map, output, requested, bc, bb_map=bb_map)

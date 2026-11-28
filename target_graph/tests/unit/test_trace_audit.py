@@ -75,22 +75,46 @@ def specimen(tmp_path):
         "trace_file_sha256": sha256(trace),
     }
     (cdir / "trace_run.json").write_text(json.dumps(trace_run), encoding="utf-8")
-    svf_dir = cdir / "svf_backend"
-    svf_dir.mkdir()
-    (svf_dir / "before.jsonl").write_text(
-        json.dumps({"id": bbs[0] + ":0", "bb_id": bbs[0],
-                    "opcode": "store", "function": "fault"}) + "\n" +
-        json.dumps({"id": bbs[1] + ":0", "bb_id": bbs[1],
+    inst_map = cdir / "inst_map.jsonl"
+    inst_map.write_text(
+        json.dumps({"inst_id": bbs[0] + ":0", "bb_id": bbs[0],
+                    "opcode": "store", "function": "fault",
+                    "file": "/build/src/vuln.c", "line": 12}) + "\n" +
+        json.dumps({"inst_id": bbs[1] + ":0", "bb_id": bbs[1],
                     "opcode": "call", "function": "main"}) + "\n",
         encoding="utf-8",
     )
+    (cdir / "pass_summary.json").write_text(
+        json.dumps({
+            "identity_schema_version": 2,
+            "llvm_version": "14.0.6",
+            "build_id": case_id,
+            "module_name": "prog.bc",
+            "total_instructions": 2,
+        }),
+        encoding="utf-8",
+    )
+    svf_dir = cdir / "svf_backend"
+    svf_dir.mkdir()
+    raw = svf_dir / "svfg_raw.json"
+    raw.write_text('{"validated":"fixture"}\n', encoding="utf-8")
     svf = {
+        "schema_version": 2,
         "backend": "SVF-2.9/SVFG",
         "analysis": "BACKWARD_VALUE_FLOW_ONLY",
         "status": "EXPLORATORY_ONLY",
         "validated_for_supervision": False,
+        "traversal_complete": True,
+        "pointer_analysis": "ANDERSEN_WAVE_DIFF",
+        "svfg_kind": "FULL_SVFG_WITH_INDIRECT_CALL_EDGES",
         "target": meta["canonical_target_inst"],
         "original_bitcode_sha256": sha256(bc),
+        "instruction_map_sha256": sha256(inst_map),
+        "bb_map_sha256": sha256(bb_map),
+        "raw_evidence_sha256": sha256(raw),
+        "original_basic_block_count": 2,
+        "visited_svfg_nodes": 2,
+        "unmapped_svfg_nodes": 0,
         "instruction_ids": [meta["canonical_target_inst"]],
         "basic_blocks": bbs,
     }
@@ -116,6 +140,9 @@ def test_direct_llvm_bb_trace_has_no_source_expansion(specimen):
     assert labels["weak_positive_bbs"] == sorted(bbs)
     assert labels["verified_negative_bbs"] == []
     assert labels["supervision_validated"] is False
+    assert labels["confidence_tier"] == "MEDIUM_CONFIDENCE_WEAK_POSITIVE"
+    assert labels["candidate_sets"]["recommended"] == "TRACE_INTERSECT_SVF"
+    assert (cdir / "artifact_manifest.json").is_file()
 
 
 def test_stale_svf_bitcode_fails_and_deletes_old_labels(specimen):
@@ -127,6 +154,24 @@ def test_stale_svf_bitcode_fails_and_deletes_old_labels(specimen):
     svf_path.write_text(json.dumps(payload))
     result = audit(meta, root)
     assert result["failure_reason"] == "SVF_BITCODE_HASH_MISMATCH"
+    assert not (cdir / "svf_weak_labels.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("relative_path", "expected_reason"),
+    [
+        ("inst_map.jsonl", "SVF_INST_MAP_HASH_MISMATCH"),
+        ("svf_backend/svfg_raw.json", "SVF_RAW_EVIDENCE_HASH_MISMATCH"),
+    ],
+)
+def test_stale_svf_sidecar_hashes_fail_closed(
+    specimen, relative_path, expected_reason,
+):
+    meta, root, cdir, _ = specimen
+    path = cdir / relative_path
+    path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    result = audit(meta, root)
+    assert result["failure_reason"] == expected_reason
     assert not (cdir / "svf_weak_labels.json").exists()
 
 
@@ -244,7 +289,7 @@ def test_failed_target_outputs_all_oracle_owners_without_retarget(specimen):
     trace["bb_map_sha256"] = file_sha(bb_map)
     (cdir / "trace_bbs.json").write_text(json.dumps(trace))
     meta["canonical_target_inst"] = extra_bb + ":0"
-    with (cdir / "svf_backend/before.jsonl").open("a") as dst:
+    with (cdir / "inst_map.jsonl").open("a") as dst:
         dst.write(json.dumps({
             "id": extra_bb + ":0", "bb_id": extra_bb, "opcode": "load",
             "function": "different_inline_owner",
@@ -264,6 +309,6 @@ def test_failed_target_outputs_all_oracle_owners_without_retarget(specimen):
 
 def test_missing_before_map_is_not_inferred_from_bb_id(specimen):
     meta, root, cdir, _ = specimen
-    (cdir / "svf_backend/before.jsonl").unlink()
+    (cdir / "inst_map.jsonl").unlink()
     record = audit(meta, root)
     assert record["failure_reason"] == "MISSING_ORIGINAL_INST_MAP"

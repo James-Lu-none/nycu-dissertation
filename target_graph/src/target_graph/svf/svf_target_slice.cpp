@@ -37,6 +37,7 @@
 #include <set>
 #include <sstream>
 #include <system_error>
+#include <map>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -46,6 +47,7 @@ using namespace SVF;
 
 namespace {
 const char *const MetadataKey = "target_graph.inst_id";
+const char *const SVFCommit = "0e56bc038bf207a1ca320b5f5ad241e13ab33e14";
 
 struct Args {
     std::string input, output, target, extapi;
@@ -125,8 +127,11 @@ const char *edgeKind(const VFGEdge *edge) {
     if (edge->isCallIndirectVFGEdge()) return "CALL_INDIRECT_VALUE_FLOW";
     if (edge->isRetIndirectVFGEdge()) return "RETURN_INDIRECT_VALUE_FLOW";
     if (edge->isThreadMHPIndirectVFGEdge()) return "THREAD_INDIRECT_VALUE_FLOW";
-    if (edge->isIndirectVFGEdge()) return "INTRA_INDIRECT_VALUE_FLOW";
-    return "INTRA_DIRECT_VALUE_FLOW";
+    if (edge->isIntraVFGEdge() && edge->isIndirectVFGEdge())
+        return "INTRA_INDIRECT_VALUE_FLOW";
+    if (edge->isIntraVFGEdge() && edge->isDirectVFGEdge())
+        return "INTRA_DIRECT_VALUE_FLOW";
+    return nullptr;
 }
 } // namespace
 
@@ -166,13 +171,23 @@ int main(int argc, char **argv) {
     {
         std::stringstream ss(args.target);
         std::string item;
+        std::set<std::string> unique_candidates;
         while (std::getline(ss, item, ',')) {
             size_t first = item.find_first_not_of(" \t\r\n");
             size_t last = item.find_last_not_of(" \t\r\n");
             if (first != std::string::npos && last != std::string::npos) {
-                target_candidates.push_back(item.substr(first, last - first + 1));
+                std::string candidate = item.substr(first, last - first + 1);
+                if (!unique_candidates.insert(candidate).second) {
+                    llvm::errs() << "[svf] Duplicate target candidate: " << candidate << "\n";
+                    return 2;
+                }
+                target_candidates.push_back(std::move(candidate));
             }
         }
+    }
+    if (target_candidates.empty()) {
+        llvm::errs() << "[svf] No non-empty target instruction candidate\n";
+        return 2;
     }
 
     std::unordered_map<std::string, std::vector<const VFGNode *>> nodes_by_inst;
@@ -228,7 +243,9 @@ int main(int argc, char **argv) {
 
     llvm::json::Array nodes, edges;
     std::set<std::string> instruction_ids, basic_blocks;
+    std::map<std::string, size_t> edge_kind_counts;
     size_t mapped_nodes = 0, unmapped_nodes = 0;
+    size_t direct_edges = 0, indirect_edges = 0, interprocedural_edges = 0;
     while (!todo.empty()) {
         const VFGNode *node = todo.front();
         todo.pop();
@@ -258,13 +275,26 @@ int main(int argc, char **argv) {
         for (auto it = node->InEdgeBegin(); it != node->InEdgeEnd(); ++it) {
             const VFGEdge *edge = *it;
             const VFGNode *src = edge->getSrcNode();
+            const char *kind = edgeKind(edge);
+            if (!kind) {
+                llvm::errs()
+                    << "[svf] Unsupported SVFG edge kind "
+                    << static_cast<unsigned>(edge->getEdgeKind())
+                    << "; refusing to misclassify value-flow semantics\n";
+                return 7;
+            }
             llvm::json::Object relation;
             relation["src_svfg_id"] = static_cast<int64_t>(src->getId());
             relation["dst_svfg_id"] = static_cast<int64_t>(node->getId());
-            relation["kind"] = edgeKind(edge);
+            relation["kind"] = kind;
             relation["analysis_status"] = "may";
             // Native SVFG edges do not, by themselves, certify a crash cause.
             edges.push_back(std::move(relation));
+            ++edge_kind_counts[kind];
+            if (edge->isDirectVFGEdge()) ++direct_edges;
+            if (edge->isIndirectVFGEdge()) ++indirect_edges;
+            if (edge->isCallVFGEdge() || edge->isRetVFGEdge())
+                ++interprocedural_edges;
             if (edges.size() > args.max_edges) {
                 llvm::errs() << "[svf] Edge budget exceeded; refusing partial export\n";
                 return 5;
@@ -288,14 +318,19 @@ int main(int argc, char **argv) {
     for (const auto &s : basic_blocks) mapped_bbs.push_back(s);
 
     llvm::json::Object report;
-    report["schema_version"] = 1;
+    report["schema_version"] = 2;
     report["backend"] = "SVF-2.9/SVFG";
+    report["svf_commit"] = SVFCommit;
+    report["pointer_analysis"] = "ANDERSEN_WAVE_DIFF";
+    report["svfg_kind"] = "FULL_SVFG_WITH_INDIRECT_CALL_EDGES";
     report["analysis"] = "BACKWARD_VALUE_FLOW_ONLY";
     report["status"] = "EXPLORATORY_ONLY";
     report["validated_for_supervision"] = false;
     report["target_site_verified"] = false;
     report["context_sensitive"] = false;
     report["control_dependencies_included"] = false;
+    report["traversal_complete"] = true;
+    report["target_resolution_policy"] = "FIRST_RESOLVABLE_IN_REQUEST_ORDER";
     report["target"] = args.target;
     report["candidate_seed_counts"] = std::move(candidate_seed_counts);
     report["target_seed_svfg_ids"] = std::move(seed_ids);
@@ -304,6 +339,16 @@ int main(int argc, char **argv) {
     report["mapped_svfg_nodes"] = static_cast<int64_t>(mapped_nodes);
     report["unmapped_svfg_nodes"] = static_cast<int64_t>(unmapped_nodes);
     report["traversed_edges"] = static_cast<int64_t>(edges.size());
+    report["direct_value_flow_edges"] = static_cast<int64_t>(direct_edges);
+    report["indirect_value_flow_edges"] = static_cast<int64_t>(indirect_edges);
+    report["interprocedural_value_flow_edges"] =
+        static_cast<int64_t>(interprocedural_edges);
+    llvm::json::Object edge_counts;
+    for (const auto &entry : edge_kind_counts)
+        edge_counts[entry.first] = static_cast<int64_t>(entry.second);
+    report["edge_kind_counts"] = std::move(edge_counts);
+    report["max_nodes_budget"] = static_cast<int64_t>(args.max_nodes);
+    report["max_edges_budget"] = static_cast<int64_t>(args.max_edges);
     report["instruction_ids"] = std::move(mapped_instructions);
     report["basic_blocks"] = std::move(mapped_bbs);
     report["svfg_nodes"] = std::move(nodes);

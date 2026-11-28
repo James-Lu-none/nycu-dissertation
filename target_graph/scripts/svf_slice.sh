@@ -70,7 +70,7 @@ if [[ ! -s "$INST_MAP" ]]; then
   exit 1
 fi
 
-CHECK_ARGS=(--before "$INST_MAP" --target-inst "$TARGET_INST")
+CHECK_ARGS=(--inst-map "$INST_MAP" --target-inst "$TARGET_INST")
 if [[ -f "$CASE_DIR/bb_map.jsonl" ]]; then
   CHECK_ARGS+=(--bb-map "$CASE_DIR/bb_map.jsonl")
 fi
@@ -80,6 +80,9 @@ fi
 
 # Step 3: a budgeted real SVFG analysis, not a graphviz/dot approximation.
 # No partial result is promoted if process times out or crashes.
+docker image inspect --format '{{.Id}}' "$SVF_IMAGE" \
+  > "$OUT_DIR/svf_image_id.tmp.txt"
+mv "$OUT_DIR/svf_image_id.tmp.txt" "$OUT_DIR/svf_image_id.txt"
 docker run --rm --user "$(id -u):$(id -g)" \
   -v "$ROOT_DIR:/workspace" \
   -e "CASE_ID=$CASE_ID" -e "BC_NAME=$BC_NAME" -e "TARGET_INST=$TARGET_INST" \
@@ -91,6 +94,12 @@ out="/workspace/cases/$CASE_ID/svf_backend"
 bc="/workspace/cases/$CASE_ID/$BC_NAME"
 rm -f "$out/svfg_raw.tmp.json"
 cd "$out"
+sha256sum /usr/local/bin/targetgraph-svf | awk "{print \$1}" \
+  > "$out/targetgraph_svf.tmp.sha256"
+mv "$out/targetgraph_svf.tmp.sha256" "$out/targetgraph_svf.sha256"
+sha256sum /opt/SVF/Release-build/svf-llvm/extapi.bc | awk "{print \$1}" \
+  > "$out/extapi_bc.tmp.sha256"
+mv "$out/extapi_bc.tmp.sha256" "$out/extapi_bc.sha256"
 timeout --signal=TERM --kill-after=10s "$SVF_TIMEOUT_SEC" \
   targetgraph-svf \
     --input "$bc" \

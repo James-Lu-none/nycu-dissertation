@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 from typing import Any
+from collections import Counter
 
 SVF_COMMIT = "0e56bc038bf207a1ca320b5f5ad241e13ab33e14"
 
@@ -77,12 +78,12 @@ def sha256_file(path: Path) -> str:
 
 
 def preflight(
-    before: Path,
+    inst_map: Path,
     target: str,
     *,
     bb_map: Path | None = None,
 ) -> dict[str, dict]:
-    original = _records(before)
+    original = _records(inst_map)
     if not original:
         raise ValueError("Original bitcode has no tagged LLVM instructions")
 
@@ -110,22 +111,31 @@ def preflight(
 
 
 def validate_svf(
-    before: Path,
+    inst_map: Path,
     raw_path: Path,
     target: str,
     source_bc: Path,
     *,
     bb_map: Path | None = None,
 ) -> dict[str, Any]:
-    original = preflight(before, target, bb_map=bb_map)
+    original = preflight(inst_map, target, bb_map=bb_map)
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict) or raw.get("backend") != "SVF-2.9/SVFG":
         raise ValueError("Unexpected SVF backend / invalid raw output")
+    if raw.get("schema_version") != 2:
+        raise ValueError("Unsupported SVF raw schema version")
+    if raw.get("svf_commit") != SVF_COMMIT:
+        raise ValueError("Unexpected SVF commit")
+    if (raw.get("pointer_analysis") != "ANDERSEN_WAVE_DIFF" or
+            raw.get("svfg_kind") != "FULL_SVFG_WITH_INDIRECT_CALL_EDGES"):
+        raise ValueError("Unexpected pointer-analysis/SVFG configuration")
     requested_targets = [t.strip() for t in target.split(",") if t.strip()]
     if raw.get("target") not in requested_targets:
         raise ValueError(f"SVF target instruction mismatch: {raw.get('target')} not in {requested_targets}")
     if raw.get("analysis") != "BACKWARD_VALUE_FLOW_ONLY":
         raise ValueError("Unexpected SVF analysis semantics")
+    if raw.get("traversal_complete") is not True:
+        raise ValueError("SVFG traversal is not explicitly complete")
     if any(raw.get(k) is not False for k in (
         "validated_for_supervision", "target_site_verified",
         "context_sensitive", "control_dependencies_included"
@@ -166,6 +176,21 @@ def validate_svf(
         by_svfg_id[i].get("instruction_id") != resolved_target for i in seeds
     ):
         raise ValueError("Target seeds do not map to requested original instruction")
+    candidate_counts = raw.get("candidate_seed_counts")
+    if not isinstance(candidate_counts, list) or len(candidate_counts) != len(requested_targets):
+        raise ValueError("Missing/incomplete target candidate seed counts")
+    seen_candidates: set[str] = set()
+    resolved_seed_count = None
+    for requested, entry in zip(requested_targets, candidate_counts):
+        if (not isinstance(entry, dict) or entry.get("instruction_id") != requested or
+                type(entry.get("svfg_seed_count")) is not int or
+                entry["svfg_seed_count"] < 0 or requested in seen_candidates):
+            raise ValueError("Invalid target candidate seed count record")
+        seen_candidates.add(requested)
+        if requested == resolved_target:
+            resolved_seed_count = entry["svfg_seed_count"]
+    if resolved_seed_count != len(seeds):
+        raise ValueError("Resolved target seed count does not match target seeds")
     for edge in edges:
         if not isinstance(edge, dict):
             raise ValueError("Invalid SVFG edge record")
@@ -174,6 +199,34 @@ def validate_svf(
             raise ValueError("Dangling SVFG value-flow edge")
         if edge.get("kind") not in EDGE_KINDS or edge.get("analysis_status") != "may":
             raise ValueError("Unknown edge semantics or overconfident evidence")
+
+    edge_counts = Counter(edge["kind"] for edge in edges)
+    if raw.get("edge_kind_counts") != dict(edge_counts):
+        raise ValueError("SVFG edge-kind counts are inconsistent")
+    direct_kinds = {
+        "CALL_DIRECT_VALUE_FLOW", "RETURN_DIRECT_VALUE_FLOW",
+        "INTRA_DIRECT_VALUE_FLOW",
+    }
+    indirect_kinds = EDGE_KINDS - direct_kinds
+    interprocedural_kinds = {
+        "CALL_DIRECT_VALUE_FLOW", "RETURN_DIRECT_VALUE_FLOW",
+        "CALL_INDIRECT_VALUE_FLOW", "RETURN_INDIRECT_VALUE_FLOW",
+    }
+    if raw.get("direct_value_flow_edges") != sum(
+            edge_counts[kind] for kind in direct_kinds):
+        raise ValueError("Direct value-flow edge count mismatch")
+    if raw.get("indirect_value_flow_edges") != sum(
+            edge_counts[kind] for kind in indirect_kinds):
+        raise ValueError("Indirect value-flow edge count mismatch")
+    if raw.get("interprocedural_value_flow_edges") != sum(
+            edge_counts[kind] for kind in interprocedural_kinds):
+        raise ValueError("Interprocedural value-flow edge count mismatch")
+    max_nodes = raw.get("max_nodes_budget")
+    max_edges = raw.get("max_edges_budget")
+    if (type(max_nodes) is not int or max_nodes <= 0 or
+            type(max_edges) is not int or max_edges <= 0 or
+            len(nodes) > max_nodes or len(edges) > max_edges):
+        raise ValueError("Invalid or exceeded SVFG traversal budget")
 
     bbs = {original[inst]["bb_id"] for inst in mapped_instruction_ids}
     if set(raw.get("instruction_ids", [])) != mapped_instruction_ids:
@@ -192,7 +245,7 @@ def validate_svf(
         raise ValueError("SVFG unmapped-node count mismatch")
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "backend": "SVF-2.9/SVFG",
         "svf_commit": SVF_COMMIT,
         "analysis": "BACKWARD_VALUE_FLOW_ONLY",
@@ -201,17 +254,31 @@ def validate_svf(
         "target_site_verified": False,
         "context_sensitive": False,
         "control_dependencies_included": False,
+        "traversal_complete": True,
+        "pointer_analysis": raw["pointer_analysis"],
+        "svfg_kind": raw["svfg_kind"],
+        "target_resolution_policy": raw.get("target_resolution_policy"),
         "target": resolved_target,
         "requested_target_candidates": requested_targets,
         "original_bitcode_sha256": sha256_file(source_bc),
+        "instruction_map_sha256": sha256_file(inst_map),
+        "bb_map_sha256": sha256_file(bb_map) if bb_map is not None else None,
+        "raw_evidence_sha256": sha256_file(raw_path),
         "original_instruction_count": len(original),
         "original_basic_block_count": len({r["bb_id"] for r in original.values()}),
         "svfg_total_nodes": raw.get("svfg_total_nodes"),
         "visited_svfg_nodes": len(nodes),
         "traversed_edges": len(edges),
         "target_seed_svfg_ids": seeds,
+        "candidate_seed_counts": candidate_counts,
         "mapped_svfg_nodes": raw["mapped_svfg_nodes"],
         "unmapped_svfg_nodes": raw["unmapped_svfg_nodes"],
+        "direct_value_flow_edges": raw["direct_value_flow_edges"],
+        "indirect_value_flow_edges": raw["indirect_value_flow_edges"],
+        "interprocedural_value_flow_edges": raw["interprocedural_value_flow_edges"],
+        "edge_kind_counts": dict(edge_counts),
+        "max_nodes_budget": max_nodes,
+        "max_edges_budget": max_edges,
         "instruction_ids": sorted(mapped_instruction_ids),
         "basic_blocks": sorted(bbs),
         "unmapped_note": (
@@ -230,7 +297,7 @@ def validate_svf(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["preflight", "finish"])
-    parser.add_argument("--before", type=Path, required=True)
+    parser.add_argument("--inst-map", type=Path, required=True)
     parser.add_argument("--target-inst", required=True)
     parser.add_argument("--raw", type=Path)
     parser.add_argument("--source-bc", type=Path)
@@ -239,13 +306,13 @@ def main() -> None:
     args = parser.parse_args()
     kwargs = {"bb_map": args.bb_map}
     if args.mode == "preflight":
-        original = preflight(args.before, args.target_inst, **kwargs)
+        original = preflight(args.inst_map, args.target_inst, **kwargs)
         print(f"[svf] preflight OK: {len(original)} tagged original instructions")
         return
     if not args.raw or not args.source_bc or not args.output:
         parser.error("finish requires --raw, --source-bc and --output")
     result = validate_svf(
-        args.before, args.raw, args.target_inst, args.source_bc, **kwargs
+        args.inst_map, args.raw, args.target_inst, args.source_bc, **kwargs
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.output.with_name(args.output.name + ".tmp")

@@ -33,7 +33,7 @@ def get_canonical_provenance(case_dir: Path, bc_name: str) -> Tuple[str, str]:
 def ensure_tagged_bc(case_id: str, case_dir: Path, bc_name: str, build_id: str, module_name: str, image: str = "target-graph:svf-llvm14") -> None:
     del case_id, bc_name, build_id, module_name, image
     inst_map = case_dir / "inst_map.jsonl"
-    if not inst_map.is_file() and not (case_dir / "svf_backend" / "before.jsonl").is_file():
+    if not inst_map.is_file():
         raise FileNotFoundError(f"Missing inst_map.jsonl in {case_dir}; rebuild with bb-tag")
 
 
@@ -210,9 +210,7 @@ def review_memory_access_candidates(
 
 def find_candidate_instructions(case_dir: Path, oracle: Dict[str, Any]) -> List[str]:
     bb_map_path = case_dir / "bb_map.jsonl"
-    before_path = case_dir / "inst_map.jsonl"
-    if not before_path.is_file():
-        before_path = case_dir / "svf_backend" / "before.jsonl"
+    inst_map_path = case_dir / "inst_map.jsonl"
     
     o_func = oracle.get("function", "")
     o_file = oracle.get("relative_source_file", "") or oracle.get("file", "")
@@ -243,9 +241,9 @@ def find_candidate_instructions(case_dir: Path, oracle: Dict[str, Any]) -> List[
                 "files": files,
             }
 
-    # 2. Read before.jsonl: bb_id -> list of instructions
+    # 2. Read the BBIdentityPass instruction map: bb_id -> instructions.
     bb_insts: Dict[str, List[Dict[str, Any]]] = {}
-    with open(before_path, "r", encoding="utf-8") as f:
+    with open(inst_map_path, "r", encoding="utf-8") as f:
         for line in f:
             if not line.strip(): continue
             rec = json.loads(line)
@@ -475,8 +473,6 @@ def main():
             ensure_tagged_bc(cid, cdir, bc.name, build_id, module_name)
             mapper = BasicBlockMapper(cdir / "bb_map.jsonl")
             inst_map_path = cdir / "inst_map.jsonl"
-            if not inst_map_path.is_file():
-                inst_map_path = cdir / "svf_backend" / "before.jsonl"
             diagnostic = inspect_target(
                 mapper.bb_records, direct_bbs, case.get("expected_oracle", {}),
                 old_target, inst_map_path,
