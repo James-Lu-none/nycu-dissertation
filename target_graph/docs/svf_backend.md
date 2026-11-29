@@ -114,6 +114,51 @@ cases/CASE_ID/svf_backend/
   svf_slice.json    # projection to original instructions/BBs; exploratory
 ```
 
+## Experimental upstream-SVF ICFG sidecar
+
+`scripts/svf_icfg.sh` builds the upstream SVF ICFG after AndersenWaveDiff has
+resolved indirect calls, then performs backward reachability from the exact
+metadata-tagged target instruction.  The adapter exports native `INTRA`,
+`CALL`, and `RETURN` edges together with canonical callsite instruction IDs.
+It does not reconstruct call edges itself.
+
+```bash
+bash scripts/svf_icfg.sh \
+  --case CASE_ID \
+  --target-inst 'SELECTED_ORIGINAL_BB:INSTRUCTION_ORDINAL'
+```
+
+```text
+cases/CASE_ID/icfg_backend/
+  icfg_raw.json
+  icfg_slice.json
+  icfg.stdout.log
+  icfg.stderr.log
+  svf_image_id.txt
+  targetgraph_svf_icfg.sha256
+  extapi_bc.sha256
+```
+
+The current traversal is deliberately context-insensitive.  It does not
+balance matching `CALL`/`RETURN` callsite IDs and is not restricted to an
+observed PoC call stack.  It is therefore structural reachability evidence,
+not a positive vulnerability label.
+
+On `cJSON-1.7.8_cJSON_CVE-2019-11835`, the first validated run produced:
+
+- 5,193 total upstream ICFG nodes;
+- 2,542 reverse-reachable ICFG nodes and 2,894 traversed edges;
+- 63 `CALL`, 39 `RETURN`, and 2,792 `INTRA` edges;
+- 542/961 canonical BBs in the projected ICFG set;
+- 57/57 traced BBs retained by `trace ∩ ICFG`;
+- 8/8 existing `trace ∩ SVF` BBs retained by `trace ∩ SVF ∩ ICFG`.
+
+This result demonstrates both that interprocedural callers are no longer
+systematically discarded and that an unmatched context-insensitive ICFG BFS
+is too broad to filter this case.  The old intraprocedural CFG set must remain
+a target-function-local ablation; the new ICFG sidecar must also remain an
+ablation until an established callsite-balanced reachability core is used.
+
 When the target is absent from `inst_map.jsonl`, the script fails BEFORE
 expensive pointer analysis. In the current 30-case rebuild, this gate rejected
 four stale targets rather than running SVF against the wrong instruction.
@@ -143,8 +188,9 @@ target DebugLoc evidence, ASan frame depth, and slice selectivity.
 ## Tests
 
 ```bash
-PYTHONPATH=src python -m pytest tests/unit/test_svf_validate.py -q
-bash -n scripts/svf_slice.sh
+PYTHONPATH=src python -m pytest \
+  tests/unit/test_svf_validate.py tests/unit/test_svf_icfg.py -q
+bash -n scripts/svf_slice.sh scripts/svf_icfg.sh
 ```
 
 See `.github/workflows/target-graph-svf.yml` for native LLVM14 + SVF
