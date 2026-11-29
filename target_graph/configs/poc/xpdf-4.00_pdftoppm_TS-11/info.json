@@ -1,0 +1,5 @@
+{
+  "case_id": "xpdf-4.00_pdftoppm_TS-11",
+  "source_url": "https://raw.githubusercontent.com/TeamSeri0us/pocs/master/xpdf/4.01.01/pdftoppm/poc/JBIG2Bitmap%3A%3Acombine%40JBIG2Stream.cc%3A932-9___SEGV_UNKNOW",
+  "sha256": "09189e09b3802a5da29487e7d02885d354ed9ce2668015e7cd30de93eda253e8"
+}

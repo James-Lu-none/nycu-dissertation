@@ -134,3 +134,147 @@ sources:
     archive_sha256: 7a2037650a3b47f56f677c76272136c4b5d50dc3f2166dd2e498f60aef1742c9
     build_dir_prefix: /build
     build_script: configs/build_scripts/libxml2.sh
+  faad2-2.8.8:
+    project: faad2
+    version: 2.8.8
+    local_path: sources_pool/faad2-2.8.8
+    upstream_type: archive
+    upstream_url: https://github.com/knik0/faad2/archive/refs/tags/2_8_8.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/faad2.sh
+  libsixel-1.8.2:
+    project: libsixel
+    version: 1.8.2
+    local_path: sources_pool/libsixel-1.8.2
+    upstream_type: archive
+    upstream_url: https://github.com/saitoha/libsixel/archive/refs/tags/v1.8.2.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/libsixel.sh
+  soundtouch-2.0.0:
+    project: soundtouch
+    version: 2.0.0
+    local_path: sources_pool/soundtouch-2.0.0
+    upstream_type: archive
+    upstream_url: https://gitlab.com/soundtouch/soundtouch/-/archive/2.0.0/soundtouch-2.0.0.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/soundtouch.sh
+  audiofile-0.3.6:
+    project: audiofile
+    version: 0.3.6
+    local_path: sources_pool/audiofile-0.3.6
+    upstream_type: archive
+    upstream_url: https://github.com/mpruett/audiofile/archive/refs/tags/audiofile-0.3.6.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/audiofile.sh
+  lrzip-0.631:
+    project: lrzip
+    version: '0.631'
+    local_path: sources_pool/lrzip-0.631
+    upstream_type: archive
+    upstream_url: https://github.com/ckolivas/lrzip/archive/refs/tags/v0.631.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/lrzip.sh
+  lua-5.3.5:
+    project: lua
+    version: 5.3.5
+    local_path: sources_pool/lua-5.3.5
+    upstream_type: archive
+    upstream_url: https://www.lua.org/ftp/lua-5.3.5.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/lua.sh
+  exiv2-0.26:
+    project: exiv2
+    version: '0.26'
+    local_path: sources_pool/exiv2-0.26
+    upstream_type: archive
+    upstream_url: https://github.com/Exiv2/exiv2/archive/refs/tags/v0.26.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/exiv2.sh
+  openjpeg-2.3.0:
+    project: openjpeg
+    version: 2.3.0
+    local_path: sources_pool/openjpeg-2.3.0
+    upstream_type: archive
+    upstream_url: https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.3.0.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/openjpeg.sh
+  libjpeg-turbo-1.5.90:
+    project: libjpeg-turbo
+    version: 1.5.90
+    local_path: sources_pool/libjpeg-turbo-1.5.90
+    upstream_type: archive
+    upstream_url: https://github.com/libjpeg-turbo/libjpeg-turbo/archive/refs/tags/1.5.90.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/libjpeg-turbo.sh
+  nasm-2.14rc0:
+    project: nasm
+    version: 2.14rc0
+    local_path: sources_pool/nasm-2.14rc0
+    upstream_type: archive
+    upstream_url: https://github.com/netwide-assembler/nasm/archive/refs/tags/nasm-2.14rc0.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/nasm.sh
+  jq-1.5:
+    project: jq
+    version: '1.5'
+    local_path: sources_pool/jq-1.5
+    upstream_type: archive
+    upstream_url: https://github.com/jqlang/jq/releases/download/jq-1.5/jq-1.5.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/jq.sh
+  yara-3.7.1:
+    project: yara
+    version: 3.7.1
+    local_path: sources_pool/yara-3.7.1
+    upstream_type: archive
+    upstream_url: https://github.com/VirusTotal/yara/archive/refs/tags/v3.7.1.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/yara.sh
+  libsndfile-1.0.28:
+    project: libsndfile
+    version: 1.0.28
+    local_path: sources_pool/libsndfile-1.0.28
+    upstream_type: archive
+    upstream_url: https://github.com/libsndfile/libsndfile/archive/refs/tags/1.0.28.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/libsndfile.sh
+  matio-1.5.13:
+    project: matio
+    version: 1.5.13
+    local_path: sources_pool/matio-1.5.13
+    upstream_type: archive
+    upstream_url: https://github.com/tbeu/matio/archive/refs/tags/v1.5.13.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/matio.sh
+  recutils-1.8:
+    project: recutils
+    version: '1.8'
+    local_path: sources_pool/recutils-1.8
+    upstream_type: archive
+    upstream_url: https://ftp.gnu.org/gnu/recutils/recutils-1.8.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/recutils.sh
+  sam2p-0.49.4:
+    project: sam2p
+    version: 0.49.4
+    local_path: sources_pool/sam2p-0.49.4
+    upstream_type: archive
+    upstream_url: https://github.com/pts/sam2p/archive/refs/tags/v0.49.4.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/sam2p.sh
+  xpdf-4.00:
+    project: xpdf
+    version: '4.00'
+    local_path: sources_pool/xpdf-4.00
+    upstream_type: archive
+    upstream_url: https://dl.xpdfreader.com/old/xpdf-4.00.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/xpdf.sh
+  mupdf-1.12.0:
+    project: mupdf
+    version: 1.12.0
+    local_path: sources_pool/mupdf-1.12.0
+    upstream_type: archive
+    upstream_url: https://mupdf.com/downloads/archive/mupdf-1.12.0-source.tar.gz
+    build_dir_prefix: /build
+    build_script: configs/build_scripts/mupdf.sh

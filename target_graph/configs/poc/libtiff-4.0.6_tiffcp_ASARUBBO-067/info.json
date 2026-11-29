@@ -1,0 +1,5 @@
+{
+  "case_id": "libtiff-4.0.6_tiffcp_ASARUBBO-067",
+  "source_url": "https://raw.githubusercontent.com/asarubbo/poc/master/00067-libtiff-heapoverflow-tiffcp",
+  "sha256": "b4f3421f60df52e19c8bebf60b0bdf338531bcabe6f970d1fcb3f6f855f59fc3"
+}

@@ -1,0 +1,5 @@
+{
+  "case_id": "lrzip-0.631_lrzip_PF-1",
+  "source_url": "https://raw.githubusercontent.com/ProbeFuzzer/poc/master/conflict/lrzip_0-631_lrzip_heap-buffer-overflow_read_1g.lrz",
+  "sha256": "2dd00cad7c69c314f7422dae92cbb4514db5350cedcc3a3d0ca3fb08506b8e2e"
+}

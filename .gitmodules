@@ -8,3 +8,11 @@
 [submodule "aflgo"]
 	path = aflgo
 	url = https://github.com/James-Lu-none/aflgo
+[submodule "target_graph/third_party/SVF"]
+	path = target_graph/third_party/SVF
+	url = https://github.com/SVF-tools/SVF.git
+	shallow = true
+[submodule "target_graph/third_party/dg"]
+	path = target_graph/third_party/dg
+	url = https://github.com/mchalupa/dg.git
+	shallow = true

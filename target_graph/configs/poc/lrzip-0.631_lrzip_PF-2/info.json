@@ -1,0 +1,5 @@
+{
+  "case_id": "lrzip-0.631_lrzip_PF-2",
+  "source_url": "https://raw.githubusercontent.com/ProbeFuzzer/poc/master/conflict/lrzip_0-631_lrzip_invalid-memory-read_lzo_decompress_buf.lrz",
+  "sha256": "e7d5bb33bad55a7feb669691c02180ed360bb748f5262118c6d766e02d335172"
+}

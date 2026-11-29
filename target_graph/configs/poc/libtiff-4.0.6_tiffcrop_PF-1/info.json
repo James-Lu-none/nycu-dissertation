@@ -1,0 +1,5 @@
+{
+  "case_id": "libtiff-4.0.6_tiffcrop_PF-1",
+  "source_url": "https://raw.githubusercontent.com/ProbeFuzzer/poc/master/libtiff/libtiff_4-0-9_tiffcrop_heap-buffer-overflow_extractContigSamples24bits.tiff",
+  "sha256": "74788627cb0b6cdb9242d805feaafffc3c1adf90dd9320d35ea2ac2bae646a79"
+}

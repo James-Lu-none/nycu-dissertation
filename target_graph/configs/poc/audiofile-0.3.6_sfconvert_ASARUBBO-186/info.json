@@ -1,0 +1,5 @@
+{
+  "case_id": "audiofile-0.3.6_sfconvert_ASARUBBO-186",
+  "source_url": "https://raw.githubusercontent.com/asarubbo/poc/master/00186-audiofile-heapoverflow-MSADPCM-decodeBlock",
+  "sha256": "1b8170ad22ee25f67e1474a6fd05c080dab7e1164d07316ece730d970567f0c4"
+}

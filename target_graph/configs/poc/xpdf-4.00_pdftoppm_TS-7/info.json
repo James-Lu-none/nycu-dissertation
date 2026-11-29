@@ -1,0 +1,5 @@
+{
+  "case_id": "xpdf-4.00_pdftoppm_TS-7",
+  "source_url": "https://raw.githubusercontent.com/TeamSeri0us/pocs/master/xpdf/2018_10_16/pdftoppm/CCITTFaxStream%3A%3AreadRow%40Stream.cc-1841___heap-buffer-overflow",
+  "sha256": "22c1da7248a2e400555362a95510e5fb3eea40f9bb64139c9995ab1cdfb1e854"
+}

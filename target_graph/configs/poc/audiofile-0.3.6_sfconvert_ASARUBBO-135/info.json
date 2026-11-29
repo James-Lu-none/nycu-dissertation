@@ -1,0 +1,5 @@
+{
+  "case_id": "audiofile-0.3.6_sfconvert_ASARUBBO-135",
+  "source_url": "https://raw.githubusercontent.com/asarubbo/poc/master/00135-audiofile-heapoverflow-readValue",
+  "sha256": "a940f89dad02d94bddfaac30afa8120d38634b308cd01eff246b6e71c9d12361"
+}

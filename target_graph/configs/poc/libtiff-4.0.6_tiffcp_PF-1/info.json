@@ -1,0 +1,5 @@
+{
+  "case_id": "libtiff-4.0.6_tiffcp_PF-1",
+  "source_url": "https://raw.githubusercontent.com/ProbeFuzzer/poc/master/libtiff/libtiff_4-0-9_tiffcp_uncontrolled-memory-allocation_cpDecodedStrips.tiff",
+  "sha256": "a6f9e28ecee33a434e192302ee6f736087434b0cede1aa82dcf03959fe680f8a"
+}

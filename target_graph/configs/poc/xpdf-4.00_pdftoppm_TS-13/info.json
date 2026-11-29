@@ -1,0 +1,5 @@
+{
+  "case_id": "xpdf-4.00_pdftoppm_TS-13",
+  "source_url": "https://raw.githubusercontent.com/TeamSeri0us/pocs/master/xpdf/4.01.01/pdftoppm/poc/GfxPatchMeshShading%3A%3Aparse%40GfxState.cc%3A3162-13___SEGV_UNKNOW",
+  "sha256": "a4d29193496f93c9b3b820a03a72687c7c2868099b184f73798cf44e3a2e3687"
+}

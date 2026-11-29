@@ -1,0 +1,5 @@
+{
+  "case_id": "audiofile-0.3.6_sfconvert_ASARUBBO-136",
+  "source_url": "https://raw.githubusercontent.com/asarubbo/poc/master/00136-audiofile-heapoverflow-MSADPCM-initializeCoefficients",
+  "sha256": "c19a0db7bce93a528cf49ddf3d02182992c97ed734104273cbec1d205b5ccf89"
+}

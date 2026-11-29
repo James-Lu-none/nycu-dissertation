@@ -1,0 +1,5 @@
+{
+  "case_id": "xpdf-4.00_pdftoppm_TS-3",
+  "source_url": "https://raw.githubusercontent.com/TeamSeri0us/pocs/master/xpdf/2018_10_16/pdftoppm/DCTStream%3A%3AgetBlock%40Stream.cc-2812___out-of-bounds-read",
+  "sha256": "ed1cd94c5f51b4ffd6c59a51fc45cb15e8443922f837df0af2b84fc47aaa4332"
+}

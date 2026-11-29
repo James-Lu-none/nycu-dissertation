@@ -1,0 +1,5 @@
+{
+  "case_id": "audiofile-0.3.6_sfconvert_ASARUBBO-184",
+  "source_url": "https://raw.githubusercontent.com/asarubbo/poc/master/00184-audiofile-heapoverflow-alaw2linear_buf",
+  "sha256": "1c1448b6e0593a28bfea6c229d20802bdf8520a1fc3d7694d8e6150f89cc7194"
+}

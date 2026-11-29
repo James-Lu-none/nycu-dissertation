@@ -1,0 +1,5 @@
+{
+  "case_id": "libming-4.8_swftophp_PF-1",
+  "source_url": "https://raw.githubusercontent.com/ProbeFuzzer/poc/master/libming/libming_0-4-8_swftophp_heap-use-after-free_bmpdecompileArithmeticOp.swf",
+  "sha256": "11bc3a703b3ce6d8162981afc80b085d3f6d9537d7b2f9156abeae98c18cb66a"
+}

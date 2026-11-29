@@ -1,0 +1,5 @@
+{
+  "case_id": "xpdf-4.00_pdftotext_TS-1",
+  "source_url": "https://raw.githubusercontent.com/TeamSeri0us/pocs/master/xpdf/4.01.01/pdftotext/poc/GfxPatchMeshShading%3A%3Aparse%40GfxState.cc%3A3194-13___SEGV_UNKNOW",
+  "sha256": "8a1584df92d741c96cf2d58297b67c6f6b52e932d1b5e47a5251d9f82d478bea"
+}

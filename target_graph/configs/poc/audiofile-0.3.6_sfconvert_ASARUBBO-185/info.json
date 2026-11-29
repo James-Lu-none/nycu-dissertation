@@ -1,0 +1,5 @@
+{
+  "case_id": "audiofile-0.3.6_sfconvert_ASARUBBO-185",
+  "source_url": "https://raw.githubusercontent.com/asarubbo/poc/master/00185-audiofile-heapoverflow-IMA-decodeBlockWAVE",
+  "sha256": "36ebad7e9de4beed0753e8a75cfd751e41633e6d4fe7a7458890e2a29aaf9c3a"
+}

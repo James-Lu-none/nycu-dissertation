@@ -1,0 +1,5 @@
+{
+  "case_id": "lrzip-0.631_lrzip_PF-4",
+  "source_url": "https://raw.githubusercontent.com/ProbeFuzzer/poc/master/lrzip/lrzip_0-631_lrzip_use-after-free_ucompthread.lrz",
+  "sha256": "8e151faa90e0c270a5099f53ea878f14bce5f5ac246dd28d7a418f188d5836a2"
+}
