@@ -1,0 +1,176 @@
+patched_mapping:
+  audiofile-0.3.6: audiofile-patched
+  bento4-1.5.0: bento4-1.6.0-641
+  binutils-2.26: binutils-2.38
+  binutils-2.28: binutils-2.38
+  binutils-2.29: binutils-2.38
+  cJSON-1.7.8: cJSON-1.7.19
+  exiv2-0.26: exiv2-0.27.7
+  faad2-2.8.8: faad2-2.10.1
+  imageworsener-1.3.1: imageworsener-1.3.5
+  jasper-1.900.1: jasper-2.0.33
+  jhead-3.04: jhead-3.08
+  lame-3.99.5: lame-3.100
+  libjpeg-turbo-1.5.90: libjpeg-turbo-2.1.5.1
+  libming-4.7: libming-master
+  libming-4.7.1: libming-master
+  libming-4.8: libming-master
+  libsixel-1.8.2: libsixel-1.8.7
+  libtiff-4.0.6: libtiff-4.5.1
+  libxml2-2.9.4: libxml2-2.11.7
+  lrzip-0.631: lrzip-0.641
+  lua-5.3.5: lua-5.3.6
+  matio-1.5.13: matio-1.5.21
+  recutils-1.8: recutils-1.9
+  xpdf-4.00: xpdf-4.05
+  zziplib-0.13.62: zziplib-0.13.72
+
+sources:
+  audiofile-patched:
+    project: audiofile
+    version: master-b62c902
+    local_path: sources_pool/audiofile-patched
+    upstream_type: archive
+    upstream_url: https://codeload.github.com/mpruett/audiofile/tar.gz/refs/heads/master
+    build_script: configs/build_scripts/audiofile.sh
+  bento4-1.6.0-641:
+    project: bento4
+    version: 1.6.0-641
+    local_path: sources_pool/bento4-1.6.0-641
+    upstream_type: archive
+    upstream_url: https://github.com/axiomatic-systems/Bento4/archive/refs/tags/v1.6.0-641.tar.gz
+    build_script: configs/build_scripts/bento4.sh
+  binutils-2.38:
+    project: binutils
+    version: 2.38
+    local_path: sources_pool/binutils-2.38
+    upstream_type: archive
+    upstream_url: https://ftp.gnu.org/gnu/binutils/binutils-2.38.tar.gz
+    build_script: configs/build_scripts/binutils-2.29.sh
+  cJSON-1.7.19:
+    project: cJSON
+    version: 1.7.19
+    local_path: sources_pool/cJSON-1.7.19
+    upstream_type: archive
+    upstream_url: https://github.com/DaveGamble/cJSON/archive/refs/tags/v1.7.19.tar.gz
+    build_script: configs/build_scripts/cjson.sh
+  exiv2-0.27.7:
+    project: exiv2
+    version: 0.27.7
+    local_path: sources_pool/exiv2-0.27.7
+    upstream_type: archive
+    upstream_url: https://github.com/Exiv2/exiv2/archive/refs/tags/v0.27.7.tar.gz
+    build_script: configs/build_scripts/exiv2-027.sh
+  faad2-2.10.1:
+    project: faad2
+    version: 2.10.1
+    local_path: sources_pool/faad2-2.10.1
+    upstream_type: archive
+    upstream_url: https://github.com/knik0/faad2/archive/refs/tags/2.10.1.tar.gz
+    build_script: configs/build_scripts/faad2.sh
+  imageworsener-1.3.5:
+    project: imageworsener
+    version: 1.3.5
+    local_path: sources_pool/imageworsener-1.3.5
+    upstream_type: archive
+    upstream_url: https://github.com/jsummers/imageworsener/archive/refs/tags/1.3.5.tar.gz
+    build_script: configs/build_scripts/imageworsener.sh
+  jasper-2.0.33:
+    project: jasper
+    version: 2.0.33
+    local_path: sources_pool/jasper-2.0.33
+    upstream_type: archive
+    upstream_url: https://github.com/jasper-software/jasper/archive/refs/tags/version-2.0.33.tar.gz
+    build_script: configs/build_scripts/jasper-cmake.sh
+  jhead-3.08:
+    project: jhead
+    version: 3.08
+    local_path: sources_pool/jhead-3.08
+    upstream_type: archive
+    upstream_url: https://github.com/Matthias-Wandel/jhead/archive/refs/tags/3.08.tar.gz
+    build_script: configs/build_scripts/jhead.sh
+  lame-3.100:
+    project: lame
+    version: '3.100'
+    local_path: sources_pool/lame-3.100
+    upstream_type: archive
+    upstream_url: https://deb.debian.org/debian/pool/main/l/lame/lame_3.100.orig.tar.gz
+    build_script: configs/build_scripts/lame.sh
+  libjpeg-turbo-2.1.5.1:
+    project: libjpeg-turbo
+    version: 2.1.5.1
+    local_path: sources_pool/libjpeg-turbo-2.1.5.1
+    upstream_type: archive
+    upstream_url: https://github.com/libjpeg-turbo/libjpeg-turbo/archive/refs/tags/2.1.5.1.tar.gz
+    build_script: configs/build_scripts/libjpeg-turbo.sh
+  libming-master:
+    project: libming
+    version: master-04aee52
+    local_path: sources_pool/libming-master
+    upstream_type: git
+    upstream_url: https://github.com/libming/libming.git
+    git_commit: 04aee52363688426eab74f5d6180c149654a6473
+    build_script: configs/build_scripts/libming-4.8.sh
+  libsixel-1.8.7:
+    project: libsixel
+    version: 1.8.7
+    local_path: sources_pool/libsixel-1.8.7
+    upstream_type: archive
+    upstream_url: https://github.com/saitoha/libsixel/archive/refs/tags/v1.8.7.tar.gz
+    build_script: configs/build_scripts/libsixel.sh
+  libtiff-4.5.1:
+    project: libtiff
+    version: 4.5.1
+    local_path: sources_pool/libtiff-4.5.1
+    upstream_type: archive
+    upstream_url: https://gitlab.com/libtiff/libtiff/-/archive/v4.5.1/libtiff-v4.5.1.tar.gz
+    build_script: configs/build_scripts/libtiff.sh
+  libxml2-2.11.7:
+    project: libxml2
+    version: 2.11.7
+    local_path: sources_pool/libxml2-2.11.7
+    upstream_type: archive
+    upstream_url: https://gitlab.gnome.org/GNOME/libxml2/-/archive/v2.11.7/libxml2-v2.11.7.tar.gz
+    build_script: configs/build_scripts/libxml2.sh
+  lrzip-0.641:
+    project: lrzip
+    version: '0.641'
+    local_path: sources_pool/lrzip-0.641
+    upstream_type: archive
+    upstream_url: https://github.com/ckolivas/lrzip/archive/refs/tags/v0.641.tar.gz
+    build_script: configs/build_scripts/lrzip.sh
+  lua-5.3.6:
+    project: lua
+    version: 5.3.6
+    local_path: sources_pool/lua-5.3.6
+    upstream_type: archive
+    upstream_url: https://www.lua.org/ftp/lua-5.3.6.tar.gz
+    build_script: configs/build_scripts/lua.sh
+  matio-1.5.21:
+    project: matio
+    version: 1.5.21
+    local_path: sources_pool/matio-1.5.21
+    upstream_type: archive
+    upstream_url: https://github.com/tbeu/matio/archive/refs/tags/v1.5.21.tar.gz
+    build_script: configs/build_scripts/matio.sh
+  recutils-1.9:
+    project: recutils
+    version: '1.9'
+    local_path: sources_pool/recutils-1.9
+    upstream_type: archive
+    upstream_url: https://ftp.gnu.org/gnu/recutils/recutils-1.9.tar.gz
+    build_script: configs/build_scripts/recutils.sh
+  xpdf-4.05:
+    project: xpdf
+    version: '4.05'
+    local_path: sources_pool/xpdf-4.05
+    upstream_type: archive
+    upstream_url: https://dl.xpdfreader.com/old/xpdf-4.05.tar.gz
+    build_script: configs/build_scripts/xpdf.sh
+  zziplib-0.13.72:
+    project: zziplib
+    version: 0.13.72
+    local_path: sources_pool/zziplib-0.13.72
+    upstream_type: archive
+    upstream_url: https://github.com/gdraheim/zziplib/archive/refs/tags/v0.13.72.tar.gz
+    build_script: configs/build_scripts/zziplib-cmake.sh
